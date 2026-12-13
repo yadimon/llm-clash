@@ -5,18 +5,22 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 10
+    cooldown:
+      default-days: 7
     groups:
-      compatible-updates:
-        patterns:
-          - "*"
-        update-types:
-          - minor
-          - patch
-    # Commander 15 requires Node 22; runtime Node 20 remains supported.
+      dev-minor-patch:
+        dependency-type: development
+        update-types: [minor, patch]
+      prod-minor-patch:
+        dependency-type: production
+        update-types: [minor, patch]
     ignore:
+      # Commander 15 requires Node 22; runtime Node 20 remains supported.
       - dependency-name: commander
-        update-types:
-          - version-update:semver-major
+        update-types: [version-update:semver-major]
+      # typescript-eslint does not support TypeScript 7 yet.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
   - package-ecosystem: github-actions
     directory: /
     schedule:

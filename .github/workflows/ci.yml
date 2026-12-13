@@ -40,3 +40,17 @@ jobs:
           name: npm-package
           path: packed
       - run: node scripts/smoke-packed.mjs
+
+  ci-gate:
+    if: always()
+    needs: [check, packed-runtime]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every job to succeed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "results: $RESULTS"
+          for result in $RESULTS; do
+            test "$result" = "success"
+          done
